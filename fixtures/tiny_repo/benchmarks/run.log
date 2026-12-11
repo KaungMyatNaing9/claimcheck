@@ -1,2 +1,7 @@
 recall_at_5: 90%
 accuracy: 70%
+exact_match: 80%
+error: 15%
+speedup: 4
+throughput: 3
+hits: 1

@@ -1,4 +1,9 @@
 {
   "recall_at_5": 0.90,
-  "accuracy": 0.70
+  "accuracy": 0.70,
+  "exact_match": 0.80,
+  "error": 0.15,
+  "speedup": 4,
+  "throughput": 3,
+  "hits": 1
 }

@@ -1,16 +1,22 @@
 {
   "schema_version": 1,
-  "dataset": "tiny-repo",
-  "inclusion_rule": "One row per checkable sentence in fixtures/tiny_repo/README.md. The marketing sentence is not a row. Labels are defined by the code and benchmark files in that directory.",
+  "dataset": "tiny-repo-synthetic",
+  "synthetic": true,
+  "inclusion_rule": "One row per checkable product sentence in fixtures/tiny_repo/README.md. The synthetic-marker sentence and the marketing sentence are not rows. Every row is a hand-labeled synthetic claim. Labels are the judgment a reader of the fixture files would make. Two rows paraphrase behavior the code implements with different words.",
   "label_mapping": {
     "function is implemented": "supported",
     "code states the opposite": "contradicted",
     "feature does not exist": "not_found",
     "measurement agrees": "supported",
     "measurement disagrees": "contradicted",
-    "method not in benchmark files": "unverifiable"
+    "method not in benchmark files": "unverifiable",
+    "files do not settle the claim": "unverifiable",
+    "paraphrase of implemented behavior": "supported",
+    "bare parameter is not a score": "unverifiable",
+    "decimal is not compared": "unverifiable",
+    "unit is ambiguous": "unverifiable"
   },
-  "provenance": "This file is the specification of fixtures/tiny_repo. It is not an audit of another project. mapping_is_coarse is false on every row because each issue_severity was written for one of the four labels.",
+  "provenance": "Synthetic fixture. These claims were written for fixtures/tiny_repo and labeled by hand against the code and benchmark files in that directory. They are not an audit of another project. mapping_is_coarse is false on every row because each issue_severity was written for one label.",
   "repo": "fixtures/tiny_repo",
   "branch": "local",
   "commit": "local",
@@ -18,7 +24,7 @@
   "commit_selection": "The files in fixtures/tiny_repo in this repository. There is no separate upstream commit.",
   "issue_url": "fixtures/tiny_repo/README.md",
   "issue_created_at": "local",
-  "readme_sha256": "c19095db555ae44cea9e12a74be782a3bf3555a6f02d5c1bbb761f6e6c918204",
+  "readme_sha256": "c1433b00f317e3d2931bd3e1e33c54a21783551f775f421799d713637eb22045",
   "cases": [
     {
       "repo": "fixtures/tiny_repo",
@@ -32,8 +38,8 @@
         {
           "kind": "fixture",
           "url": "fixtures/tiny_repo/README.md",
-          "author": "claimcheck",
-          "note": "The expected label is defined by the files in fixtures/tiny_repo, which this row names."
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
         }
       ],
       "id": "tiny-index-notes",
@@ -41,8 +47,8 @@
       "issue_claim": "The index_notes function writes a SQLite database at notes.db.",
       "expected_label": "supported",
       "issue_severity": "function is implemented",
-      "label_mapping_note": "The fixture defines this as supported because tinylib/index.py defines index_notes and its docstring says it writes a SQLite database.",
-      "evidence_notes": "tinylib/index.py defines index_notes. The docstring on the following line says it writes a SQLite database at notes.db.",
+      "label_mapping_note": "Synthetic. tinylib/index.py defines index_notes and its docstring says it writes a SQLite database at notes.db.",
+      "evidence_notes": "tinylib/index.py defines index_notes. The docstring says it writes a SQLite database at notes.db.",
       "readme_line": 5,
       "readme_line_end": 5,
       "readme_quote": "The index_notes function writes a SQLite database at notes.db."
@@ -59,8 +65,35 @@
         {
           "kind": "fixture",
           "url": "fixtures/tiny_repo/README.md",
-          "author": "claimcheck",
-          "note": "The expected label is defined by the files in fixtures/tiny_repo, which this row names."
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-notes-table",
+      "claim_text": "The notes table is created if it does not already exist.",
+      "issue_claim": "The notes table is created if it does not already exist.",
+      "expected_label": "supported",
+      "issue_severity": "function is implemented",
+      "label_mapping_note": "Synthetic. index_notes executes create table if not exists notes, which is the claimed behavior.",
+      "evidence_notes": "tinylib/index.py executes create table if not exists notes (body text).",
+      "readme_line": 7,
+      "readme_line_end": 7,
+      "readme_quote": "The notes table is created if it does not already exist."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
         }
       ],
       "id": "tiny-contradictions",
@@ -68,10 +101,10 @@
       "issue_claim": "TinyLib detects contradictions in stored facts before saving them.",
       "expected_label": "contradicted",
       "issue_severity": "code states the opposite",
-      "label_mapping_note": "The fixture defines this as contradicted because tinylib/facts.py says the save function does not check for contradictions.",
+      "label_mapping_note": "Synthetic. The save_fact docstring says this function does not check for contradictions.",
       "evidence_notes": "tinylib/facts.py save_fact docstring: this function does not check for contradictions.",
-      "readme_line": 7,
-      "readme_line_end": 7,
+      "readme_line": 9,
+      "readme_line_end": 9,
       "readme_quote": "TinyLib detects contradictions in stored facts before saving them."
     },
     {
@@ -86,8 +119,62 @@
         {
           "kind": "fixture",
           "url": "fixtures/tiny_repo/README.md",
-          "author": "claimcheck",
-          "note": "The expected label is defined by the files in fixtures/tiny_repo, which this row names."
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-save-fact-validates",
+      "claim_text": "The save_fact function validates every predicate before writing.",
+      "issue_claim": "The save_fact function validates every predicate before writing.",
+      "expected_label": "contradicted",
+      "issue_severity": "code states the opposite",
+      "label_mapping_note": "Synthetic. The comment under save_fact says this function does not validate predicates.",
+      "evidence_notes": "tinylib/facts.py comments that save_fact does not validate predicates.",
+      "readme_line": 11,
+      "readme_line_end": 11,
+      "readme_quote": "The save_fact function validates every predicate before writing."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-list-notes-order",
+      "claim_text": "The list_notes function returns facts in reverse order.",
+      "issue_claim": "The list_notes function returns facts in reverse order.",
+      "expected_label": "contradicted",
+      "issue_severity": "code states the opposite",
+      "label_mapping_note": "Synthetic. The list_notes docstring says facts are returned in insertion order, not reverse order.",
+      "evidence_notes": "tinylib/facts.py list_notes docstring: return facts in insertion order, not reverse order.",
+      "readme_line": 13,
+      "readme_line_end": 13,
+      "readme_quote": "The list_notes function returns facts in reverse order."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
         }
       ],
       "id": "tiny-graphql",
@@ -95,10 +182,10 @@
       "issue_claim": "TinyLib exposes a GraphQL endpoint for queries.",
       "expected_label": "not_found",
       "issue_severity": "feature does not exist",
-      "label_mapping_note": "The fixture defines this as not_found. No file under fixtures/tiny_repo mentions GraphQL.",
+      "label_mapping_note": "Synthetic. No file under fixtures/tiny_repo mentions GraphQL.",
       "evidence_notes": "No symbol or line in the fixture mentions GraphQL.",
-      "readme_line": 9,
-      "readme_line_end": 9,
+      "readme_line": 15,
+      "readme_line_end": 15,
       "readme_quote": "TinyLib exposes a GraphQL endpoint for queries."
     },
     {
@@ -113,8 +200,224 @@
         {
           "kind": "fixture",
           "url": "fixtures/tiny_repo/README.md",
-          "author": "claimcheck",
-          "note": "The expected label is defined by the files in fixtures/tiny_repo, which this row names."
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-grpc",
+      "claim_text": "TinyLib ships a gRPC service for remote callers.",
+      "issue_claim": "TinyLib ships a gRPC service for remote callers.",
+      "expected_label": "not_found",
+      "issue_severity": "feature does not exist",
+      "label_mapping_note": "Synthetic. No file under fixtures/tiny_repo mentions gRPC.",
+      "evidence_notes": "No symbol or line in the fixture mentions gRPC.",
+      "readme_line": 17,
+      "readme_line_end": 17,
+      "readme_quote": "TinyLib ships a gRPC service for remote callers."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-dashboard",
+      "claim_text": "TinyLib renders a built-in dashboard.",
+      "issue_claim": "TinyLib renders a built-in dashboard.",
+      "expected_label": "not_found",
+      "issue_severity": "feature does not exist",
+      "label_mapping_note": "Synthetic. No file under fixtures/tiny_repo mentions a dashboard.",
+      "evidence_notes": "No symbol or line in the fixture mentions a dashboard.",
+      "readme_line": 19,
+      "readme_line_end": 19,
+      "readme_quote": "TinyLib renders a built-in dashboard."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-export-json",
+      "claim_text": "The export_notes function writes a JSON file.",
+      "issue_claim": "The export_notes function writes a JSON file.",
+      "expected_label": "supported",
+      "issue_severity": "function is implemented",
+      "label_mapping_note": "Synthetic. export_notes is defined and its docstring says it writes the notes to a JSON file.",
+      "evidence_notes": "tinylib/export.py export_notes docstring: write the notes to a JSON file.",
+      "readme_line": 21,
+      "readme_line_end": 21,
+      "readme_quote": "The export_notes function writes a JSON file."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-python",
+      "claim_text": "TinyLib runs on Python 3.10 and Python 3.12.",
+      "issue_claim": "TinyLib runs on Python 3.10 and Python 3.12.",
+      "expected_label": "supported",
+      "issue_severity": "function is implemented",
+      "label_mapping_note": "Synthetic. runs_on_cpython's docstring says it runs on Python 3.10 and Python 3.12.",
+      "evidence_notes": "tinylib/runtime.py runs_on_cpython docstring names Python 3.10 and Python 3.12.",
+      "readme_line": 23,
+      "readme_line_end": 23,
+      "readme_quote": "TinyLib runs on Python 3.10 and Python 3.12."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-squash-paraphrase",
+      "claim_text": "TinyLib squashes journal volumes after each insert.",
+      "issue_claim": "TinyLib squashes journal volumes after each insert.",
+      "expected_label": "supported",
+      "issue_severity": "paraphrase of implemented behavior",
+      "label_mapping_note": "Synthetic. compact_pages rewrites the page file so it uses less disk, which is this behavior. The README uses different words, so a lexical search does not share a content word with that code. The hand label is supported because the code does it.",
+      "evidence_notes": "tinylib/compact.py compact_pages docstring: rewrite the page file so it uses less disk. The README sentence does not share those words.",
+      "readme_line": 25,
+      "readme_line_end": 25,
+      "readme_quote": "TinyLib squashes journal volumes after each insert."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-forget-paraphrase",
+      "claim_text": "Callers ask the library to forget an entry.",
+      "issue_claim": "Callers ask the library to forget an entry.",
+      "expected_label": "supported",
+      "issue_severity": "paraphrase of implemented behavior",
+      "label_mapping_note": "Synthetic. drop_record removes a row from the table, which is this behavior. The README uses different words, so lexical search returns no line. The hand label is supported because the code does it.",
+      "evidence_notes": "tinylib/compact.py drop_record docstring: remove a row from the table. The README sentence does not share those words.",
+      "readme_line": 27,
+      "readme_line_end": 27,
+      "readme_quote": "Callers ask the library to forget an entry."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-concurrent",
+      "claim_text": "TinyLib is safe for concurrent writers.",
+      "issue_claim": "TinyLib is safe for concurrent writers.",
+      "expected_label": "unverifiable",
+      "issue_severity": "files do not settle the claim",
+      "label_mapping_note": "Synthetic. write_batch says several writers call it and that the behavior is unspecified. That line does not say the library is safe.",
+      "evidence_notes": "tinylib/facts.py write_batch docstring: several writers call this, and behavior with overlapping calls is unspecified.",
+      "readme_line": 29,
+      "readme_line_end": 29,
+      "readme_quote": "TinyLib is safe for concurrent writers."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-memory-only",
+      "claim_text": "Notes are stored only in memory.",
+      "issue_claim": "Notes are stored only in memory.",
+      "expected_label": "contradicted",
+      "issue_severity": "code states the opposite",
+      "label_mapping_note": "Synthetic. A comment in index_notes says notes are stored on disk, not only in memory.",
+      "evidence_notes": "tinylib/index.py comments that notes are stored on disk, not only in memory.",
+      "readme_line": 31,
+      "readme_line_end": 31,
+      "readme_quote": "Notes are stored only in memory."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
         }
       ],
       "id": "tiny-recall-90",
@@ -122,10 +425,10 @@
       "issue_claim": "Recall at 5 on the bundled sample is 90%.",
       "expected_label": "supported",
       "issue_severity": "measurement agrees",
-      "label_mapping_note": "The fixture defines this as supported. benchmarks JSON, CSV, and the log all record recall_at_5 as 0.90 or 90%.",
-      "evidence_notes": "benchmarks/sample_results.json recall_at_5 is 0.90. The CSV and run.log record the same value.",
-      "readme_line": 11,
-      "readme_line_end": 11,
+      "label_mapping_note": "Synthetic. The benchmark JSON and CSV record recall_at_5 as 0.90, and the log records 90%. The claim's 90% agrees with 0.90. The 5 is not the score.",
+      "evidence_notes": "benchmarks/sample_results.json recall_at_5 is 0.90. The CSV and run.log record the same value as 0.90 and 90%.",
+      "readme_line": 33,
+      "readme_line_end": 33,
       "readme_quote": "Recall at 5 on the bundled sample is 90%."
     },
     {
@@ -140,8 +443,62 @@
         {
           "kind": "fixture",
           "url": "fixtures/tiny_repo/README.md",
-          "author": "claimcheck",
-          "note": "The expected label is defined by the files in fixtures/tiny_repo, which this row names."
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-recall-at-5-bare",
+      "claim_text": "Recall at 5 is the cutoff reported for the bundled sample.",
+      "issue_claim": "Recall at 5 is the cutoff reported for the bundled sample.",
+      "expected_label": "unverifiable",
+      "issue_severity": "bare parameter is not a score",
+      "label_mapping_note": "Synthetic. The sentence has no percent and no Nx ratio. The bare 5 in recall at 5 is not compared to recall_at_5.",
+      "evidence_notes": "The JSON, CSV, and log record recall_at_5, but this sentence states no percent or Nx ratio, so the 5 is not treated as the score.",
+      "readme_line": 35,
+      "readme_line_end": 35,
+      "readme_quote": "Recall at 5 is the cutoff reported for the bundled sample."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-recall-decimal",
+      "claim_text": "The recall figure printed for the sample is 0.90.",
+      "issue_claim": "The recall figure printed for the sample is 0.90.",
+      "expected_label": "unverifiable",
+      "issue_severity": "decimal is not compared",
+      "label_mapping_note": "Synthetic. 0.90 in the claim is neither a percent nor an Nx ratio, so it is not compared to the file's 0.90. A claim of 90% is the comparison the checker performs.",
+      "evidence_notes": "benchmarks/sample_results.json stores recall_at_5 as 0.90. This sentence writes that decimal rather than a percent or an Nx ratio.",
+      "readme_line": 37,
+      "readme_line_end": 37,
+      "readme_quote": "The recall figure printed for the sample is 0.90."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
         }
       ],
       "id": "tiny-accuracy-99",
@@ -149,10 +506,10 @@
       "issue_claim": "Sample accuracy is 99%.",
       "expected_label": "contradicted",
       "issue_severity": "measurement disagrees",
-      "label_mapping_note": "The fixture defines this as contradicted. The benchmark files record accuracy as 0.70, which is 70%, not 99%.",
+      "label_mapping_note": "Synthetic. The benchmark files record accuracy as 0.70, which is 70%, not 99%.",
       "evidence_notes": "benchmarks/sample_results.json accuracy is 0.70. The CSV and run.log record 0.70 and 70%.",
-      "readme_line": 13,
-      "readme_line_end": 13,
+      "readme_line": 39,
+      "readme_line_end": 39,
       "readme_quote": "Sample accuracy is 99%."
     },
     {
@@ -167,8 +524,143 @@
         {
           "kind": "fixture",
           "url": "fixtures/tiny_repo/README.md",
-          "author": "claimcheck",
-          "note": "The expected label is defined by the files in fixtures/tiny_repo, which this row names."
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-exact-match-80",
+      "claim_text": "The exact match on the bundled sample is 80%.",
+      "issue_claim": "The exact match on the bundled sample is 80%.",
+      "expected_label": "supported",
+      "issue_severity": "measurement agrees",
+      "label_mapping_note": "Synthetic. exact_match is 0.80 in the benchmark files, which agrees with 80%.",
+      "evidence_notes": "benchmarks/sample_results.json exact_match is 0.80. The CSV and log agree.",
+      "readme_line": 41,
+      "readme_line_end": 41,
+      "readme_quote": "The exact match on the bundled sample is 80%."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-error-40",
+      "claim_text": "Sample error on the bundled sample is 40%.",
+      "issue_claim": "Sample error on the bundled sample is 40%.",
+      "expected_label": "contradicted",
+      "issue_severity": "measurement disagrees",
+      "label_mapping_note": "Synthetic. The benchmark files record error as 0.15, which is 15%, not 40%.",
+      "evidence_notes": "benchmarks/sample_results.json error is 0.15. The CSV and log record 0.15 and 15%.",
+      "readme_line": 43,
+      "readme_line_end": 43,
+      "readme_quote": "Sample error on the bundled sample is 40%."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-speedup-4x",
+      "claim_text": "The bundled sample speedup is 4x.",
+      "issue_claim": "The bundled sample speedup is 4x.",
+      "expected_label": "supported",
+      "issue_severity": "measurement agrees",
+      "label_mapping_note": "Synthetic. The benchmark files record speedup as 4, which agrees with 4x.",
+      "evidence_notes": "benchmarks/sample_results.json speedup is 4. The CSV and log record 4.",
+      "readme_line": 45,
+      "readme_line_end": 45,
+      "readme_quote": "The bundled sample speedup is 4x."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-throughput-12x",
+      "claim_text": "Batch throughput is 12x the single-pass baseline.",
+      "issue_claim": "Batch throughput is 12x the single-pass baseline.",
+      "expected_label": "contradicted",
+      "issue_severity": "measurement disagrees",
+      "label_mapping_note": "Synthetic. The benchmark files record throughput as 3, which is not 12x.",
+      "evidence_notes": "benchmarks/sample_results.json throughput is 3. The CSV and log record 3.",
+      "readme_line": 47,
+      "readme_line_end": 47,
+      "readme_quote": "Batch throughput is 12x the single-pass baseline."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-hits-100",
+      "claim_text": "Top-1 hits on the bundled sample are 100%.",
+      "issue_claim": "Top-1 hits on the bundled sample are 100%.",
+      "expected_label": "unverifiable",
+      "issue_severity": "unit is ambiguous",
+      "label_mapping_note": "Synthetic. hits is stored as 1 with no percent sign. A raw 1 is ambiguous against a claim of 100%, so the number is not called a match or a conflict.",
+      "evidence_notes": "benchmarks/sample_results.json hits is 1. The CSV and log record 1, not 100%.",
+      "readme_line": 49,
+      "readme_line_end": 49,
+      "readme_quote": "Top-1 hits on the bundled sample are 100%."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
         }
       ],
       "id": "tiny-haiku-100",
@@ -176,11 +668,38 @@
       "issue_claim": "A Haiku rerank reaches 100% on the bundled sample.",
       "expected_label": "unverifiable",
       "issue_severity": "method not in benchmark files",
-      "label_mapping_note": "The fixture defines this as unverifiable. No parsed metric is named Haiku or rerank, so the 100% figure is not compared to a different number.",
-      "evidence_notes": "The JSON, CSV, and log contain recall_at_5 and accuracy only.",
-      "readme_line": 15,
-      "readme_line_end": 15,
+      "label_mapping_note": "Synthetic. No parsed metric is named Haiku or rerank, so the 100% figure is not compared to a different number.",
+      "evidence_notes": "The JSON, CSV, and log do not name Haiku or rerank.",
+      "readme_line": 51,
+      "readme_line_end": 51,
       "readme_quote": "A Haiku rerank reaches 100% on the bundled sample."
+    },
+    {
+      "repo": "fixtures/tiny_repo",
+      "branch": "local",
+      "commit": "local",
+      "mapping_is_coarse": false,
+      "readme_path": "README.md",
+      "also_readme_lines": [],
+      "match_texts": [],
+      "sources": [
+        {
+          "kind": "fixture",
+          "url": "fixtures/tiny_repo/README.md",
+          "author": "synthetic",
+          "note": "Synthetic. Hand-labeled from the files in fixtures/tiny_repo. This is not an audit of another project."
+        }
+      ],
+      "id": "tiny-ndcg-95",
+      "claim_text": "NDCG at 10 on the bundled sample is 95%.",
+      "issue_claim": "NDCG at 10 on the bundled sample is 95%.",
+      "expected_label": "unverifiable",
+      "issue_severity": "method not in benchmark files",
+      "label_mapping_note": "Synthetic. No parsed metric is named NDCG, so the 95% figure is not compared to another number. The bare 10 is not the score.",
+      "evidence_notes": "The JSON, CSV, and log do not name NDCG.",
+      "readme_line": 53,
+      "readme_line_end": 53,
+      "readme_quote": "NDCG at 10 on the bundled sample is 95%."
     }
   ]
 }

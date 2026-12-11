@@ -1,0 +1,26 @@
+# Runs the composite action in this repository on a GitHub-hosted runner.
+# Replay mode only. The job does not set a model key or a token.
+
+name: Self-check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scan the synthetic fixture from recorded responses
+        uses: ./
+        with:
+          replay: fixtures/tiny_repo_replay.json
+          path: fixtures/tiny_repo
+          fail-on: none
+          comment: "false"

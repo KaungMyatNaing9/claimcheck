@@ -2,7 +2,9 @@
 
 `action.yml` is a composite action. It installs this package and runs `python3 -m claimcheck.action` on the checked-out repository.
 
-The example workflow is [example-workflow.yml](example-workflow.yml). It is not registered under `.github/workflows` in this repository, and it has not been run on GitHub. The tests call the same Python entry point with a recorded model response. They do not post a comment or call the GitHub API.
+Copy [other-repo-workflow.yml](other-repo-workflow.yml) into another repository as `.github/workflows/claimcheck.yml`. It pins `KaungMyatNaing9/claimcheck@v0.3.0`. That tag does not exist until Kaung releases it, so the workflow cannot run before then. This repository does not create the tag. A GitHub-hosted runner cannot reach Ollama on your laptop. Use `CLAIMCHECK_PROVIDER=ollama` or `CLAIMCHECK_PROVIDER=llamacpp` with the CLI for a local model.
+
+The example workflow is [example-workflow.yml](example-workflow.yml). It uses `uses: ./`, so it only works in a checkout that already contains this `action.yml`. It is not registered under `.github/workflows` in this repository, and it has not been run on GitHub. The tests call the same Python entry point with a recorded model response. They do not post a comment or call the GitHub API.
 
 `.github/workflows/self-check.yml` is registered. It checks out this repository and calls the action with `uses: ./`, `replay: fixtures/tiny_repo_replay.json`, and `path: fixtures/tiny_repo`. It does not pass a model key or a token. `comment` is false and `fail-on` is none. That workflow passed on a GitHub-hosted runner: [Self-check run 48868219690](https://github.com/KaungMyatNaing9/claimcheck/actions/runs/48868219690).
 

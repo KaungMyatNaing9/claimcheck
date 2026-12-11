@@ -13,6 +13,8 @@ from claimcheck.llm import (
 def test_config_requires_a_model_and_does_not_invent_one(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("CLAIMCHECK_MODEL", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
+    monkeypatch.delenv("CLAIMCHECK_PROVIDER", raising=False)
+    monkeypatch.setenv("CLAIMCHECK_API_KEY", "sk-test")
     with pytest.raises(ConfigError, match="CLAIMCHECK_MODEL"):
         load_config_from_env()
 

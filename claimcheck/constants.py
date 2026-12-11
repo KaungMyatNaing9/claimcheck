@@ -1,6 +1,7 @@
 """Version and milestone markers shared by the CLI and reports."""
 
 __version__ = "0.3.0"
+NO_CLAIMS = "The README has no claims to check."
 MILESTONE = "2"
 
 SCAN_MODE = "milestone-2"

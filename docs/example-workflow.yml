@@ -20,7 +20,10 @@
 # diff cannot be read, the scan still finishes and the summary says so.
 #
 # `uses: ./` expects action.yml at the root of the repository that runs the
-# workflow. This example has not been run on GitHub.
+# workflow. This file is for a checkout of ClaimCheck itself. Another
+# repository should copy docs/other-repo-workflow.yml, which pins
+# KaungMyatNaing9/claimcheck@v0.3.0. That tag does not exist until Kaung
+# releases it. This example has not been run on GitHub.
 
 name: ClaimCheck
 

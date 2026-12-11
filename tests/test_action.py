@@ -218,6 +218,15 @@ def test_self_check_workflow_runs_the_local_action_in_replay_mode() -> None:
     assert "api-key" not in text
 
 
+def test_other_repositories_get_a_pinned_tag_workflow() -> None:
+    text = (ROOT / "docs" / "other-repo-workflow.yml").read_text(encoding="utf-8")
+    assert "uses: KaungMyatNaing9/claimcheck@v0.3.0" in text
+    assert "uses: ./" not in text
+    assert "does not exist until Kaung" in text
+    assert "fail-on: none" in text
+    assert "comment: false" in text
+
+
 def test_action_and_example_workflow_keep_comment_and_fail_on_off() -> None:
     action = (ROOT / "action.yml").read_text(encoding="utf-8")
     example = (ROOT / "docs" / "example-workflow.yml").read_text(encoding="utf-8")

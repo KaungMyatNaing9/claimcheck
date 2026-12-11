@@ -80,11 +80,37 @@ def test_missing_model_without_replay_fails(
 ) -> None:
     monkeypatch.delenv("CLAIMCHECK_MODEL", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
+    monkeypatch.setenv("CLAIMCHECK_API_KEY", "sk-test")
     readme = tmp_path / "README.md"
     readme.write_text("# Local\n\nNothing numeric here.\n", encoding="utf-8")
     code = main(["extract", str(readme)])
     assert code == 2
-    assert "CLAIMCHECK_MODEL" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "CLAIMCHECK_MODEL" in err
+    assert "sk-test" not in err
+
+
+def test_missing_openai_key_exits_before_a_request(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    monkeypatch.delenv("CLAIMCHECK_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("CLAIMCHECK_BASE_URL", raising=False)
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    monkeypatch.delenv("CLAIMCHECK_PROVIDER", raising=False)
+    monkeypatch.setenv("CLAIMCHECK_MODEL", "gpt-test")
+
+    def explode(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError("OpenAI was called without a key")
+
+    monkeypatch.setattr("urllib.request.urlopen", explode)
+    readme = tmp_path / "README.md"
+    readme.write_text("# Local\n\nNothing numeric here.\n", encoding="utf-8")
+    code = main(["extract", str(readme)])
+    assert code == 2
+    err = capsys.readouterr().err
+    assert "No API key is set" in err
+    assert "ollama" in err
 
 
 def test_max_attempts_must_be_positive(capsys: pytest.CaptureFixture[str]) -> None:

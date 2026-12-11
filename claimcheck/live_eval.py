@@ -5,8 +5,9 @@ response, then one verdict response per claim the scan sent to the model, then
 a confirmation response after each proposed contradicted label. That is the
 file ``claimcheck scan --replay`` reads.
 
-This module does not call a model unless an API key is set or the caller
-passes a client. Tests pass a fake client and do not use the network.
+This module uses the same client settings as the CLI. The public OpenAI host
+requires an API key and is not called without one. Ollama and llama.cpp do
+not. Tests pass a fake client and do not use the network.
 """
 
 import argparse
@@ -21,15 +22,12 @@ from claimcheck.errors import ClaimCheckError, ConfigError, GroundTruthError
 from claimcheck.extract import LLMClient, extract_claims
 from claimcheck.format import render_json
 from claimcheck.ground_truth import load_ground_truth
-from claimcheck.llm import DEFAULT_BASE_URL, LLMConfig, OpenAICompatibleClient
+from claimcheck.llm import MISSING_API_KEY, LLMConfig, OpenAICompatibleClient, load_config_from_env
 from claimcheck.readme import load_readme
 from claimcheck.scan import build_report, project_name, repo_root_for
 from claimcheck.verdict_score import VerdictScore, score_verdicts
 
-NO_API_KEY = (
-    "No API key is set. Export CLAIMCHECK_API_KEY or OPENAI_API_KEY. "
-    "This command does not call a model without a key."
-)
+NO_API_KEY = MISSING_API_KEY
 
 
 class RecordingClient:
@@ -129,29 +127,8 @@ def run_live(
 
 
 def live_config(env: Mapping[str, str]) -> LLMConfig:
-    """Build a client config. A missing or blank API key raises ConfigError."""
-    key = api_key_from_env(env)
-    if key is None:
-        raise ConfigError(NO_API_KEY)
-    model = (env.get("CLAIMCHECK_MODEL") or env.get("OPENAI_MODEL") or "").strip()
-    if not model:
-        raise ConfigError(
-            "Set CLAIMCHECK_MODEL (or OPENAI_MODEL) to the model name. "
-            "ClaimCheck does not pick a default model."
-        )
-    base_url = (
-        env.get("CLAIMCHECK_BASE_URL") or env.get("OPENAI_BASE_URL") or DEFAULT_BASE_URL
-    ).strip()
-    if not base_url:
-        raise ConfigError("CLAIMCHECK_BASE_URL is empty")
-    timeout_raw = env.get("CLAIMCHECK_TIMEOUT", "60").strip()
-    try:
-        timeout = float(timeout_raw)
-    except ValueError as exc:
-        raise ConfigError(f"CLAIMCHECK_TIMEOUT must be a number, got {timeout_raw!r}") from exc
-    if timeout <= 0:
-        raise ConfigError("CLAIMCHECK_TIMEOUT must be greater than 0")
-    return LLMConfig(base_url=base_url, model=model, api_key=key, timeout=timeout)
+    """Build a client config from the same rules as the CLI."""
+    return load_config_from_env(env)
 
 
 def api_key_from_env(env: Mapping[str, str]) -> str | None:

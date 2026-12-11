@@ -1,0 +1,69 @@
+# Copy this file to .github/workflows/claimcheck.yml in your own repository.
+# Do not commit it inside the ClaimCheck repository as an active workflow.
+#
+# It pins a release tag:
+#
+#   KaungMyatNaing9/claimcheck@v0.3.0
+#
+# That tag does not exist until Kaung publishes the release. Until the tag
+# exists, GitHub cannot run this workflow. This repository does not create
+# the tag.
+#
+# Replace your-model-name. The secret CLAIMCHECK_API_KEY is the key for an
+# OpenAI-compatible server the runner can reach. A GitHub-hosted runner cannot
+# see Ollama on your laptop. For a local model, use the CLI with
+# CLAIMCHECK_PROVIDER=ollama or CLAIMCHECK_PROVIDER=llamacpp instead.
+#
+# comment is false. Set it to true and add pull-requests: write for one
+# comment, updated in place. fail-on is none. Set it to contradicted to fail
+# the job only when a verdict is contradicted.
+
+name: ClaimCheck
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "README.md"
+      - "README.markdown"
+      - "README.rst"
+      - "**/*.py"
+      - "**/*.pyi"
+      - "**/*.js"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "**/*.go"
+      - "**/*.rs"
+      - "**/*.java"
+      - "**/*.rb"
+      - "**/*.json"
+      - "**/*.csv"
+      - "**/*.log"
+      - "benchmarks/**"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      CLAIMCHECK_API_KEY: ${{ secrets.CLAIMCHECK_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: KaungMyatNaing9/claimcheck@v0.3.0
+        with:
+          model: your-model-name
+          base-url: https://api.openai.com/v1
+          api-key-secret-name: CLAIMCHECK_API_KEY
+          fail-on: none
+          comment: false
+          base-sha: ${{ github.event.pull_request.base.sha }}
+          head-sha: ${{ github.event.pull_request.head.sha }}
+          pull-request-number: ${{ github.event.pull_request.number }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}

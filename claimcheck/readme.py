@@ -57,10 +57,24 @@ def resolve_readme(path: Path) -> Path:
             candidate = path / name
             if candidate.is_file():
                 return candidate
+        if _directory_is_empty(path):
+            raise ReadmeError(
+                f"The repository at {path} is empty. Add a README.md before running claimcheck."
+            )
         raise ReadmeError(
             f"No README.md in {path}. Pass a README file or a directory that contains one."
         )
     raise ReadmeError(f"Path does not exist: {path}")
+
+
+def _directory_is_empty(path: Path) -> bool:
+    """True when the directory has no project files. VCS metadata does not count."""
+    skip = {".git", ".hg", ".svn"}
+    try:
+        children = list(path.iterdir())
+    except OSError as exc:
+        raise ReadmeError(f"Could not read {path}: {exc}") from exc
+    return not any(child.name not in skip for child in children)
 
 
 def display_path(path: Path) -> str:
@@ -81,6 +95,8 @@ def load_readme(path: Path) -> ReadmeDocument:
         raise ReadmeError(f"{file_path} is not UTF-8") from exc
     except OSError as exc:
         raise ReadmeError(f"Could not read {file_path}: {exc}") from exc
+    if not text.strip():
+        raise ReadmeError(f"{display_path(file_path)} is empty. There is nothing to check.")
     return ReadmeDocument(
         path=file_path,
         display_path=display_path(file_path),

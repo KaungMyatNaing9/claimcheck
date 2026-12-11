@@ -2,7 +2,7 @@
 
 This directory holds hand-labeled claims, a scorer for extraction recall, and a scorer for verdict labels.
 
-No live model has been run against the MemPalace rows in this repository, so there is no recall or verdict figure for that repository to report. `fixtures/tiny_repo` is scored by the tests with a recorded model response.
+No live model has been run against the MemPalace rows in this repository, so there is no recall or verdict figure for that repository to report. `fixtures/tiny_repo` is a synthetic fixture. The tests score it with a recorded model response. A live run is `python eval/run_live.py`. The command, and the fact that no live result is stored here, are in the README Results section.
 
 ## Ground truth
 
@@ -25,7 +25,7 @@ Rows that are not in the opening table were left out on purpose. Later comments 
 
 `eval/score_extraction.py` ignores `expected_label`. `eval/score_verdicts.py` uses it, and prints `issue_severity` on the same line.
 
-`ground_truth/tiny_repo.json` is the specification of `fixtures/tiny_repo`. Every row has `mapping_is_coarse` false and `commit` set to `local`. It is not an audit of another project.
+`ground_truth/tiny_repo.json` is the specification of `fixtures/tiny_repo`. The file sets `synthetic` to true. Every row is a hand-labeled synthetic claim, `mapping_is_coarse` is false, and `commit` is `local`. It is not an audit of another project. The rows cover each verdict label, a percent compared with a fraction, an `Nx` ratio, a bare "recall at 5", paraphrases whose words do not appear in the code, and claims the files do not settle. Two paraphrase rows are labeled `supported` because the code implements the behavior; a lexical scan can still miss them.
 
 ## Score extraction recall
 

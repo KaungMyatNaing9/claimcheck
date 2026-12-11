@@ -83,7 +83,11 @@ class GoldClaim(BaseModel):
 
 
 class GroundTruth(BaseModel):
-    """A set of gold claims and the rule used to decide what was included."""
+    """A set of gold claims and the rule used to decide what was included.
+
+    ``synthetic`` is true when the rows were written for a fixture in this
+    repository. It is false when the rows were taken from an audited project.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
@@ -100,6 +104,7 @@ class GroundTruth(BaseModel):
     issue_url: str = Field(min_length=1)
     issue_created_at: str = Field(min_length=1)
     readme_sha256: str
+    synthetic: bool = False
     cases: list[GoldClaim] = Field(min_length=1)
 
     @field_validator("schema_version")

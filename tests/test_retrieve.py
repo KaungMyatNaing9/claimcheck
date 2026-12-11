@@ -8,6 +8,7 @@ from claimcheck.retrieve import (
     content_tokens,
     judge_numbers,
     parse_benchmarks,
+    retrieve,
     symbol_hits,
 )
 
@@ -44,6 +45,32 @@ def test_percent_matches_a_fraction_and_conflicts_with_a_different_value() -> No
 def test_bare_integers_are_not_treated_as_scores() -> None:
     assert claim_numbers("Recall at 5 on the bundled sample is 90%.")[0].raw == "90%"
     assert claim_numbers("There are 5 modules.") == []
+
+
+def test_paraphrases_share_no_line_with_the_code() -> None:
+    squash = "TinyLib squashes journal volumes after each insert."
+    forget = "Callers ask the library to forget an entry."
+    assert retrieve(FIXTURE, squash, readme=README.resolve()) == []
+    assert retrieve(FIXTURE, forget, readme=README.resolve()) == []
+
+
+def test_numeric_edges_in_the_synthetic_fixture() -> None:
+    assert claim_numbers("Recall at 5 is the cutoff reported for the bundled sample.") == []
+    assert claim_numbers("The recall figure printed for the sample is 0.90.") == []
+    assert claim_numbers("The bundled sample speedup is 4x.")[0].raw == "4x"
+    assert claim_numbers("Batch throughput is 12x the single-pass baseline.")[0].raw == "12x"
+    recall = judge_numbers("Recall at 5 on the bundled sample is 90%.", FIXTURE, readme=README)
+    speedup = judge_numbers("The bundled sample speedup is 4x.", FIXTURE, readme=README)
+    throughput = judge_numbers(
+        "Batch throughput is 12x the single-pass baseline.", FIXTURE, readme=README
+    )
+    hits = judge_numbers("Top-1 hits on the bundled sample are 100%.", FIXTURE, readme=README)
+    assert recall.relation == "match"
+    assert any(row.metric == "recall_at_5" and row.raw == "0.90" for row in recall.measurements)
+    assert speedup.relation == "match"
+    assert any(row.metric == "speedup" and row.value == 4 for row in speedup.measurements)
+    assert throughput.relation == "conflict"
+    assert hits.relation == "ambiguous"
 
 
 def test_ratio_conflict_uses_the_raw_number() -> None:

@@ -14,8 +14,8 @@ This repository is **pre-alpha**. Extraction, evidence retrieval, verdicts, and 
 - The model may cite only lines that retrieval returned. `supported` and `contradicted` are dropped when the citation is not one of those lines.
 - `contradicted` is kept only when the cited line shares the claim's words or is a disagreeing measurement, a second model pass sets `confirm` to true, and a re-read of a benchmark file still shows the same number. Otherwise the label becomes `unverifiable` and the report says what it was downgraded from.
 - A git URL, or any path passed with `--revision`, is cloned with `git clone` into a temporary directory. `--revision` checks out that commit in the clone. The directory is removed after the report is written. A local directory without `--revision` is read in place.
-- `eval/` scores extraction recall and, separately, verdict labels. Coarse-mapping rows are counted apart from the others. See [eval/README.md](eval/README.md).
-- A composite action in `action.yml` runs a scan and appends the report to the job summary. Pull request comments are off unless `comment` is true. `fail-on` defaults to `none`; `contradicted` fails the job only for that label. When base and head commits are provided, the summary lists claims whose README line or cited evidence line is in the diff. The example workflow is [docs/example-workflow.yml](docs/example-workflow.yml). It is not installed under `.github/workflows`, and it has not been run on GitHub. Tests call the action's Python entry point with a recorded response and do not post comments. See [docs/github-action.md](docs/github-action.md).
+- `eval/` scores extraction recall and, separately, verdict labels. Coarse-mapping rows are counted apart from the others. `eval/run_live.py` runs those scorers after a live extract and scan. See [eval/README.md](eval/README.md).
+- A composite action in `action.yml` runs a scan and appends the report to the job summary. Pull request comments are off unless `comment` is true. `fail-on` defaults to `none`; `contradicted` fails the job only for that label. When base and head commits are provided, the summary lists claims whose README line or cited evidence line is in the diff. The example workflow is [docs/example-workflow.yml](docs/example-workflow.yml). It is not installed under `.github/workflows`, and that example has not been run. [`.github/workflows/self-check.yml`](.github/workflows/self-check.yml) calls this action with `uses: ./`, the replay file `fixtures/tiny_repo_replay.json`, and no secrets. Tests call the action's Python entry point with a recorded response and do not post comments. See [docs/github-action.md](docs/github-action.md).
 
 ## What this version will not do
 
@@ -58,7 +58,7 @@ claimcheck scan examples/northwind \
   --output-dir /tmp/claimcheck-sample
 ```
 
-`fixtures/tiny_repo` is a small tree with a true feature, a false feature, a missing feature, a matching benchmark number, a disagreeing benchmark number, and a number that no parsed metric names. The recorded responses are `fixtures/tiny_repo_replay.json`.
+`fixtures/tiny_repo` is a synthetic tree. Its hand-labeled claims cover each verdict label, a percent compared with a fraction in a benchmark file (the 90% and 0.90 case above), an `Nx` ratio, a bare "recall at 5" that is not a score, paraphrases that do not share words with the code, and claims the files do not settle. `eval/ground_truth/tiny_repo.json` marks the rows synthetic. The recorded responses are `fixtures/tiny_repo_replay.json`.
 
 ```bash
 claimcheck scan fixtures/tiny_repo \
@@ -117,6 +117,23 @@ python eval/score_verdicts.py \
 ```
 
 `score_verdicts.py` prints strict rows and coarse-mapping rows separately, with `issue_severity` beside `expected_label` and `predicted_label`.
+
+## Results
+
+No live model has been run in this repository, so there are no live results yet. `eval/run_live.py` runs extraction and a scan with the configured model, saves the raw assistant responses as a replay file, then runs `eval/score_extraction.py` and `eval/score_verdicts.py` and prints a table. Those scripts print the figures. This page does not copy them.
+
+This is the command Kaung runs with his API key. Replace `<key>` with that key and `<model>` with the model name. With no key, the command exits and does not call a model.
+
+```bash
+export CLAIMCHECK_API_KEY="<key>"
+export CLAIMCHECK_MODEL="<model>"
+export CLAIMCHECK_BASE_URL="https://api.openai.com/v1"
+python eval/run_live.py \
+  fixtures/tiny_repo \
+  eval/ground_truth/tiny_repo.json \
+  --output-dir /tmp/claimcheck-live \
+  --replay-out /tmp/claimcheck-live/replay.json
+```
 
 ## Development
 

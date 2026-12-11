@@ -118,7 +118,7 @@ def test_replay_scan_writes_the_summary_and_can_fail_on_contradicted(tmp_path: P
     )
     assert code == 1
     text = summary.read_text(encoding="utf-8")
-    assert "contradicted 2" in text
+    assert "25 verdict(s): supported 7, not_found 5, contradicted 7, unverifiable 6." in text
     assert "No base and head commits were provided" in text
     quiet = tmp_path / "quiet.md"
     assert (
@@ -203,6 +203,19 @@ def test_comment_flag_uses_the_injected_client_and_not_the_network(tmp_path: Pat
     assert len(client.updated) == 1
     assert client.updated[0][0] == 15
     assert COMMENT_MARKER in client.updated[0][1]
+
+
+def test_self_check_workflow_runs_the_local_action_in_replay_mode() -> None:
+    text = (ROOT / ".github" / "workflows" / "self-check.yml").read_text(encoding="utf-8")
+    assert "uses: ./" in text
+    assert "fixtures/tiny_repo_replay.json" in text
+    assert "fixtures/tiny_repo" in text
+    assert "runs-on: ubuntu-latest" in text
+    assert "fail-on: none" in text
+    assert 'comment: "false"' in text
+    assert "secrets." not in text
+    assert "github-token" not in text
+    assert "api-key" not in text
 
 
 def test_action_and_example_workflow_keep_comment_and_fail_on_off() -> None:

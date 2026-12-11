@@ -26,6 +26,7 @@ EXPECTED = {
 def test_issue_27_file_has_the_seven_table_rows() -> None:
     gold = load_ground_truth(GOLD)
     assert gold.dataset == "mempalace-issue-27"
+    assert gold.synthetic is False
     assert gold.repo == "https://github.com/MemPalace/mempalace"
     assert gold.branch == "develop"
     assert gold.commit == "0808ad96c29d5acb9fd3b465025ea201711bd28d"

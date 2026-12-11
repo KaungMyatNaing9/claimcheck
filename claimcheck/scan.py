@@ -5,7 +5,7 @@ from pathlib import Path
 
 from claimcheck.constants import SCAN_LIMITATIONS, SCAN_MODE, __version__
 from claimcheck.extract import LLMClient, extract_claims
-from claimcheck.models import Report
+from claimcheck.models import ExtractionResult, Report
 from claimcheck.readme import ReadmeDocument
 from claimcheck.verdict import judge_claim
 
@@ -32,10 +32,16 @@ def build_report(
     project: str | None = None,
     generated_at: datetime | None = None,
     max_attempts: int = 3,
+    extraction: ExtractionResult | None = None,
 ) -> Report:
-    """Extract claims and judge each checkable one against files under repo_root."""
+    """Extract claims and judge each checkable one against files under repo_root.
+
+    Pass ``extraction`` to judge claims that were already extracted, so a caller
+    can record one extraction response and then the verdict responses.
+    """
     root = (repo_root or repo_root_for(document.path)).resolve()
-    extraction = extract_claims(document, client, max_attempts=max_attempts)
+    if extraction is None:
+        extraction = extract_claims(document, client, max_attempts=max_attempts)
     warnings = list(extraction.warnings)
     verdicts = []
     for claim in extraction.claims:

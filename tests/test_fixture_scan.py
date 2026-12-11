@@ -7,7 +7,7 @@ from pathlib import Path
 
 from claimcheck.cli import main
 from claimcheck.ground_truth import load_ground_truth
-from claimcheck.models import Label, Report
+from claimcheck.models import ClaimKind, Label, Report
 from claimcheck.verdict_score import score_verdicts
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,30 +32,42 @@ def test_scan_assigns_the_four_labels(tmp_path: Path) -> None:
     by_text = {
         claim.text: report.verdict_for(claim.id) for claim in report.claims if claim.checkable
     }
-    assert (
-        by_text["The index_notes function writes a SQLite database at notes.db."].label
-        is Label.supported
-    )
-    assert (
-        by_text["TinyLib detects contradictions in stored facts before saving them."].label
-        is Label.contradicted
-    )
-    assert by_text["TinyLib exposes a GraphQL endpoint for queries."].label is Label.not_found
+    gold = load_ground_truth(GOLD)
+    assert gold.synthetic is True
+    assert gold.dataset == "tiny-repo-synthetic"
+    assert len(gold.cases) == 25
+    assert {case.expected_label for case in gold.cases} == set(Label)
+    assert all(source.author == "synthetic" for case in gold.cases for source in case.sources)
+    assert all("Synthetic" in source.note for case in gold.cases for source in case.sources)
+    assert {claim.kind for claim in report.claims} == set(ClaimKind)
+    assert sum(claim.checkable is False for claim in report.claims) == 2
+
+    score = score_verdicts(gold.cases, report)
+    assert {row.predicted_label for row in score.rows} == set(Label)
+    mismatches = [row for row in score.rows if row.predicted_label != row.expected_label]
+    assert {row.id for row in mismatches} == {"tiny-squash-paraphrase", "tiny-forget-paraphrase"}
+    assert all(row.expected_label is Label.supported for row in mismatches)
+    assert all(row.predicted_label is Label.not_found for row in mismatches)
+    assert score.strict_total == len(gold.cases)
+    assert score.coarse_total == 0
+    assert score.strict_correct == score.strict_total - len(mismatches)
+
     assert by_text["Recall at 5 on the bundled sample is 90%."].label is Label.supported
-    assert by_text["Sample accuracy is 99%."].label is Label.contradicted
+    bare = by_text["Recall at 5 is the cutoff reported for the bundled sample."]
+    decimal = by_text["The recall figure printed for the sample is 0.90."]
+    assert bare.label is Label.unverifiable
+    assert decimal.label is Label.unverifiable
+    assert "no percent or Nx ratio" in bare.rationale
+    assert "no percent or Nx ratio" in decimal.rationale
+    assert by_text["The bundled sample speedup is 4x."].label is Label.supported
+    assert by_text["Batch throughput is 12x the single-pass baseline."].label is Label.contradicted
+    assert by_text["Top-1 hits on the bundled sample are 100%."].label is Label.unverifiable
     assert by_text["A Haiku rerank reaches 100% on the bundled sample."].label is Label.unverifiable
     contradicted = by_text["Sample accuracy is 99%."]
     assert contradicted.evidence[0].location() == "benchmarks/sample_results.json:3"
-    assert any(claim.checkable is False for claim in report.claims)
     markdown = (tmp_path / "report.md").read_text(encoding="utf-8")
     assert "[`benchmarks/sample_results.json:3`](benchmarks/sample_results.json#L3)" in markdown
     assert "second pass" in markdown
-
-    score = score_verdicts(load_ground_truth(GOLD).cases, report)
-    assert score.strict_total == 6
-    assert score.strict_correct == 6
-    assert score.coarse_total == 0
-    assert all(row.issue_severity for row in score.rows)
 
 
 def test_fixture_readme_hash_matches_the_ground_truth_file() -> None:
@@ -65,6 +77,7 @@ def test_fixture_readme_hash_matches_the_ground_truth_file() -> None:
     gold = json.loads(GOLD.read_text(encoding="utf-8"))
     assert gold["readme_sha256"] == digest
     assert gold["commit"] == "local"
+    assert gold["synthetic"] is True
 
 
 def test_score_verdicts_script_splits_coarse_rows(tmp_path: Path) -> None:

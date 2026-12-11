@@ -15,7 +15,7 @@ This repository is **pre-alpha**. Extraction, evidence retrieval, verdicts, and 
 - `contradicted` is kept only when the cited line shares the claim's words or is a disagreeing measurement, a second model pass sets `confirm` to true, and a re-read of a benchmark file still shows the same number. Otherwise the label becomes `unverifiable` and the report says what it was downgraded from.
 - A git URL, or any path passed with `--revision`, is cloned with `git clone` into a temporary directory. `--revision` checks out that commit in the clone. The directory is removed after the report is written. A local directory without `--revision` is read in place.
 - `eval/` scores extraction recall and, separately, verdict labels. Coarse-mapping rows are counted apart from the others. `eval/run_live.py` runs those scorers after a live extract and scan. See [eval/README.md](eval/README.md).
-- A composite action in `action.yml` runs a scan and appends the report to the job summary. Pull request comments are off unless `comment` is true. `fail-on` defaults to `none`; `contradicted` fails the job only for that label. When base and head commits are provided, the summary lists claims whose README line or cited evidence line is in the diff. The example workflow is [docs/example-workflow.yml](docs/example-workflow.yml). It is not installed under `.github/workflows`, and that example has not been run. [`.github/workflows/self-check.yml`](.github/workflows/self-check.yml) calls this action with `uses: ./`, the replay file `fixtures/tiny_repo_replay.json`, and no secrets. Tests call the action's Python entry point with a recorded response and do not post comments. See [docs/github-action.md](docs/github-action.md).
+- A composite action in `action.yml` runs a scan and appends the report to the job summary. Pull request comments are off unless `comment` is true. `fail-on` defaults to `none`; `contradicted` fails the job only for that label. When base and head commits are provided, the summary lists claims whose README line or cited evidence line is in the diff. The example workflow is [docs/example-workflow.yml](docs/example-workflow.yml). It is not installed under `.github/workflows`, and that example has not been run. [`.github/workflows/self-check.yml`](.github/workflows/self-check.yml) calls this action with `uses: ./`, the replay file `fixtures/tiny_repo_replay.json`, and no secrets. To run the action in another repository, copy [docs/other-repo-workflow.yml](docs/other-repo-workflow.yml). That file pins `KaungMyatNaing9/claimcheck@v0.3.0`. The tag does not exist until Kaung releases it, and this repository does not create the tag. Tests call the action's Python entry point with a recorded response and do not post comments. See [docs/github-action.md](docs/github-action.md).
 
 ## What this version will not do
 
@@ -35,13 +35,15 @@ Not implemented:
 
 Python 3.10 or newer, and `git` if you pass a URL or `--revision`.
 
+On Debian or Ubuntu, if `python3 -m venv` says that ensurepip is not available, install the `python3-venv` package and run that command again. The commands below use `python3` because a fresh machine may not have `python` on `PATH`.
+
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
+python -m pip install -e .
 ```
 
-The `[dev]` extra installs pytest and ruff. You do not need it to run the commands below.
+After activation, `python` and `claimcheck` are the ones inside `.venv`. The `[dev]` extra, installed in [Development](#development), adds pytest and ruff. You do not need it for the commands below.
 
 ## Usage
 
@@ -68,13 +70,14 @@ claimcheck scan fixtures/tiny_repo \
 
 `extract` prints the claims. `--json` prints them as JSON, and `--output` writes that JSON to a file. The northwind recording cites line 1 for a quote that is on line 7. The command stores line 7 and prints a warning.
 
-A live model is optional. The client sends `POST {base URL}/chat/completions`. The base URL is the API root, the part that ends in `/v1`, not the full completions URL. Tests use a fake transport and recorded responses. A live server was not called for this milestone, because no API key was configured.
+A live model is optional. The client sends `POST {base URL}/chat/completions`. The base URL is the API root, the part that ends in `/v1`, not the full completions URL. ClaimCheck speaks that OpenAI-compatible API only. `CLAIMCHECK_PROVIDER` accepts `openai`, `ollama`, or `llamacpp`. Any other name, or a host such as `api.anthropic.com`, stops before a request and names the supported providers.
+
+The default base URL is `https://api.openai.com/v1`. That host requires a key. If the key is missing, the command exits and does not call the network. Ollama and llama.cpp do not need a paid key. Ollama's provider value uses `http://127.0.0.1:11434/v1`. llama.cpp's uses `http://127.0.0.1:8080/v1`. Set `CLAIMCHECK_BASE_URL` when the server listens somewhere else. Tests cover this with a fake server, not a running Ollama or llama.cpp.
 
 ```bash
-export CLAIMCHECK_BASE_URL=http://127.0.0.1:11434/v1
-export CLAIMCHECK_MODEL=your-model-name
-# Leave the key unset, or empty, if the server does not check one.
-export CLAIMCHECK_API_KEY=
+export CLAIMCHECK_PROVIDER=ollama
+export CLAIMCHECK_MODEL=llama3.2
+unset CLAIMCHECK_API_KEY
 
 claimcheck scan path/to/repo
 ```

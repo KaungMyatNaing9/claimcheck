@@ -22,6 +22,7 @@ from claimcheck.action_report import (
     render_comment,
     render_job_summary,
 )
+from claimcheck.constants import NO_CLAIMS
 from claimcheck.errors import ClaimCheckError
 from claimcheck.llm import OpenAICompatibleClient, load_config_from_env, load_replay
 from claimcheck.readme import load_readme
@@ -68,6 +69,12 @@ def run(
         )
         highlights = highlights_for(report, diff)
         summary = render_job_summary(report, diff, highlights)
+        if not report.claims:
+            summary = summary.rstrip() + f"\n\n{NO_CLAIMS}\n"
+            _write_summary(settings, summary)
+            _write_output(settings, report)
+            print(f"claimcheck: {NO_CLAIMS}", file=sys.stderr)
+            return 1
         _write_summary(settings, summary)
         _write_output(settings, report)
         if _as_bool(settings.get("CLAIMCHECK_COMMENT", "false")):

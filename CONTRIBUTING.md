@@ -5,9 +5,9 @@ ClaimCheck is pre-alpha. Milestone 2 extracts README claims and judges them agai
 ## Setup
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
+python -m pip install -e ".[dev]"
 ```
 
 Python 3.10 or newer.

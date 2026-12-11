@@ -16,8 +16,24 @@ def test_directory_resolves_to_readme(tmp_path: Path) -> None:
 
 
 def test_missing_readme_names_the_directory(tmp_path: Path) -> None:
+    (tmp_path / "notes.txt").write_text("hello\n", encoding="utf-8")
     with pytest.raises(ReadmeError, match="No README.md"):
         resolve_readme(tmp_path)
+
+
+def test_empty_directory_is_an_empty_repository(tmp_path: Path) -> None:
+    with pytest.raises(ReadmeError, match="is empty"):
+        resolve_readme(tmp_path)
+    (tmp_path / ".git").mkdir()
+    with pytest.raises(ReadmeError, match="is empty"):
+        resolve_readme(tmp_path)
+
+
+def test_blank_readme_is_rejected(tmp_path: Path) -> None:
+    readme = tmp_path / "README.md"
+    readme.write_text(" \n\n", encoding="utf-8")
+    with pytest.raises(ReadmeError, match="is empty"):
+        load_readme(tmp_path)
 
 
 def test_git_urls_are_not_local_paths() -> None:

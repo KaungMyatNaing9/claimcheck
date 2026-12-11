@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from claimcheck.checkout import cloned_repo, project_name_from_source
-from claimcheck.constants import __version__
+from claimcheck.constants import NO_CLAIMS, __version__
 from claimcheck.errors import CheckoutError, ClaimCheckError, ConfigError, ReadmeError
 from claimcheck.extract import extract_claims
 from claimcheck.format import format_extraction, render_json, render_markdown
@@ -81,6 +81,9 @@ def _run(args: argparse.Namespace, path: Path, project: str | None) -> int:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(payload, encoding="utf-8")
         sys.stdout.write(payload if args.json else format_extraction(result))
+        if not result.claims:
+            print(f"claimcheck: {NO_CLAIMS}", file=sys.stderr)
+            return 1
         return 0
 
     report = build_report(
@@ -99,7 +102,11 @@ def _run(args: argparse.Namespace, path: Path, project: str | None) -> int:
     json_path.write_text(render_json(report), encoding="utf-8")
     counts = Counter(verdict.label.value for verdict in report.verdicts)
     summary = ", ".join(f"{label.value} {counts[label.value]}" for label in Label)
+    if not report.claims:
+        print(f"claimcheck: {NO_CLAIMS}", file=sys.stderr)
     print(f"Wrote {markdown_path} and {json_path}. {len(report.verdicts)} verdict(s): {summary}.")
+    if not report.claims:
+        return 1
     return 0
 
 

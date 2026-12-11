@@ -2,7 +2,7 @@
 
 ClaimCheck reads a repository README, lists claims a reviewer could check, and compares them to code and benchmark files in that repository. Marketing that names no behavior, number, property, or compatibility is kept, marked not checkable, and left out of the verdict list.
 
-This repository is **pre-alpha**. Extraction, evidence retrieval, verdicts, and a composite GitHub Action are in the tree. The action has not been executed on GitHub-hosted runners.
+This repository is **pre-alpha**. Extraction, evidence retrieval, verdicts, and a composite GitHub Action are in the tree. The action has been executed on a GitHub-hosted runner, in replay mode, in [Self-check run 48868219690](https://github.com/KaungMyatNaing9/claimcheck/actions/runs/48868219690).
 
 ## What works now
 
@@ -29,7 +29,7 @@ This repository is **pre-alpha**. Extraction, evidence retrieval, verdicts, and 
 Not implemented:
 
 - Partial clones. A remote URL is a full `git clone`, so a large repository takes as long as git takes.
-- Publishing the action to a marketplace, or running it on a GitHub-hosted runner. The workflow file in `docs/` is an example.
+- Publishing the action to a marketplace. The workflow file in `docs/` is an example and has not been run.
 
 ## Install
 

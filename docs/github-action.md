@@ -4,7 +4,7 @@
 
 The example workflow is [example-workflow.yml](example-workflow.yml). It is not registered under `.github/workflows` in this repository, and it has not been run on GitHub. The tests call the same Python entry point with a recorded model response. They do not post a comment or call the GitHub API.
 
-`.github/workflows/self-check.yml` is registered. It checks out this repository and calls the action with `uses: ./`, `replay: fixtures/tiny_repo_replay.json`, and `path: fixtures/tiny_repo`. It does not pass a model key or a token. `comment` is false and `fail-on` is none. Whether a GitHub-hosted run of that workflow has completed is stated in the README.
+`.github/workflows/self-check.yml` is registered. It checks out this repository and calls the action with `uses: ./`, `replay: fixtures/tiny_repo_replay.json`, and `path: fixtures/tiny_repo`. It does not pass a model key or a token. `comment` is false and `fail-on` is none. That workflow passed on a GitHub-hosted runner: [Self-check run 48868219690](https://github.com/KaungMyatNaing9/claimcheck/actions/runs/48868219690).
 
 ## What the action does
 
